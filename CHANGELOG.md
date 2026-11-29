@@ -1,5 +1,8 @@
 # Changelog
 
+## 1.6.2 beta
+- The AirPods case's last known level now says how old it is ("17 h ago") instead of a clock time that looked like today.
+
 ## 1.6.1 beta
 - Earbuds at the same level: one time estimate next to the device name. At different levels: each earbud gets its own estimate.
 
