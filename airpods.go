@@ -291,10 +291,7 @@ func (s *podsScanner) podsReading(name string) Reading {
 		r.Parts = append(r.Parts, Part{Label: "Case", Level: b.cse, Charging: b.chCase})
 	} else if lv := int(regFloat(key+"Case", -1)); lv >= 0 {
 		at := time.Unix(int64(regFloat(key+"CaseAt", 0)), 0)
-		note := "as of " + at.Format("15:04")
-		if time.Since(at) > 20*time.Hour {
-			note = "as of " + at.Format("Jan 2")
-		}
+		note := agoText(time.Since(at))
 		r.Parts = append(r.Parts, Part{Label: "Case", Level: lv, Note: note})
 	}
 	r.OK = lv >= 0
@@ -308,4 +305,18 @@ func (s *podsScanner) podsReading(name string) Reading {
 	}
 	dbg("airpods %q model=%04x L=%d R=%d case=%d rssi=%d", name, b.model, b.left, b.right, b.cse, b.rssi)
 	return r
+}
+
+// agoText: how old a remembered value is, e.g. "17 h ago". A clock time
+// ("as of 02:03") was easy to misread as today when it was last night.
+func agoText(d time.Duration) string {
+	switch {
+	case d < time.Minute:
+		return "just now"
+	case d < time.Hour:
+		return fmt.Sprintf("%d min ago", int(d.Minutes()))
+	case d < 48*time.Hour:
+		return fmt.Sprintf("%d h ago", int(d.Hours()))
+	}
+	return fmt.Sprintf("%d days ago", int(d.Hours()/24))
 }
